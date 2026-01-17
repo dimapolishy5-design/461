@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гра 18+: Short & Hot Session</title>
+    <style>
+        /* --- СТИЛІ --- */
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a0b2e, #780206);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.65);
+            padding: 30px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #ddd;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Прогрес-бар */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #444;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+            transition: width 0.3s ease, background 0.5s ease;
+        }
+
+        .card {
+            background: #fff;
+            color: #222;
+            padding: 50px 20px;
+            border-radius: 15px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        
+        .card-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 12px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-target {
+            margin-top: 30px;
+            font-size: 15px;
+            font-weight: 800;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+
+        .card-content {
+            font-size: 21px;
+            font-weight: 600;
+            line-height: 1.5;
+            padding: 0 10px;
+        }
+
+        button {
+            background: linear-gradient(90deg, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 65, 108, 0.4);
+            transition: transform 0.1s;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .phase-indicator {
+            font-size: 13px;
+            color: #ccc;
+            margin-top: -15px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Сценарій вечора</h1>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="phase-indicator" id="phaseText">Натисни кнопку, щоб згенерувати гру</div>
+
+        <div class="card" id="cardDisplay">
+            </div>
+
+        <button onclick="handleButtonClick()" id="actionBtn">Почати гру</button>
+    </div>
+
+    <script>
+        // --- ПОВНА БАЗА ДАНИХ ---
+        
+        // 1. БАЗА ПИТАНЬ
+        const full_db_questions = [
+            { target: "both", text: "Чи хотів(ла) б ти сходити на свінгер-паті? Якщо так, то тільки дивитися чи брати участь?" },
+            { target: "both", text: "Чи сподобається тобі, якщо тебе трошки душити під час сексу?" },
+            { target: "both", text: "Як ти ставишся до сексу втрьох? (МЖМ або ЖМЖ)" },
+            { target: "both", text: "Опиши свою улюблену позу, в якій ти отримуєш найшвидший оргазм." },
+            { target: "him", text: "Тобі подобається, коли я кінчаю тобі на обличчя чи в рот?" }, 
+            { target: "both", text: "Чи збуджує тебе думка, що хтось може підглядати за нами під час сексу?" },
+            { target: "both", text: "Який найбрудніший порно-жанр ти іноді дивишся?" },
+            { target: "her", text: "Тобі подобається анальний секс або пестощі ануса? Якщо ні — чи хочеш спробувати?" }, 
+            { target: "both", text: "Якби ми зараз зняли домашнє порно, який би там був сценарій?" },
+            { target: "both", text: "Чи хотів(ла) б ти спробувати секс з іграшками (вібратори, пробки)? Якими?" },
+            { target: "both", text: "Що тебе більше збуджує: коли я доміную чи коли я повністю підкоряюся?" },
+            { target: "both", text: "Яка частина мого тіла (крім геніталій) здається тобі найсмачнішою для поцілунків?" },
+            { target: "both", text: "Згадай момент, коли ти сильно хотів(ла) мене, але ми були в людному місці." },
+            { target: "both", text: "Тобі подобається грубий секс (шльопанці, волосся) чи ніжний і повільний?" },
+            { target: "both", text: "Чи є в тебе фантазія, яку ти соромишся запропонувати мені?" },
+            { target: "him", text: "Яка частина її тіла збуджує тебе найбільше, коли вона одягнена?" },
+            { target: "her", text: "Яка його дія змушує твоє серце битися частіше?" },
+            { target: "him", text: "Який звук, який вона видає в ліжку, тобі подобається найбільше?" }
+            { target: "both", text: "Чи є у нас табу, яке ти в глибині душі хотів(ла) би порушити?" },
+            { target: "both", text: "Як ти ставишся до сексу в громадському місці (кінотеатр, парк, пляж)?" },
+            { target: "both", text: "Тобі більше подобається спонтанний швидкий секс чи довга запланована ніч кохання?" },
+            { target: "both", text: "Чи хотів(ла) б ти спробувати рольові ігри (лікар/пацієнт, бос/секретарка)? Якщо так, то ким би ти був(ла)?" },
+            { target: "both", text: "Як ти ставишся до того, щоб зняти наше відео, передивитися його і одразу видалити?" },
+            { target: "both", text: "Що тебе більше збуджує: коли партнер голосно стогне чи коли шепоче брудні слова на вухо?" },
+            { target: "both", text: "Чи є одяг (або білизна), який на мені збуджує тебе миттєво?" },
+            { target: "him", text: "Чи хотів би ти, щоб вона зробила тобі масаж простати або використала страпон?" },
+            { target: "her", text: "Тобі подобається ковтати сперму, чи ти надаєш перевагу тому, щоб він кінчав на тіло?" },
+            { target: "both", text: "Яке саме місце в нашому домі (крім ліжка) ти вважаєш найзручнішим для сексу?" },
+            { target: "both", text: "Як ти ставишся до легкого зв'язування (наручники, краватка, мотузка)? Це страшно чи цікаво?" },
+            { target: "both", text: "Що для тебе краще: ідеальний оральний секс чи ідеальне проникнення?" },
+            { target: "him", text: "Тобі більше подобається, коли вона поголена 'під нуль' чи коли є трохи волосся?" },
+            { target: "her", text: "Чи фантазувала ти коли-небудь про секс із кимось із наших спільних знайомих?" },
+            { target: "both", text: "Як ти ставишся до того, щоб зняти або отримати 'нюдси' (голі фото) прямо зараз?" },
+            { target: "her", text: "Тобі подобається ковтати глибоко, чи це викликає дискомфорт?" },
+            { target: "him", text: "Чи збуджує тебе, коли вона бере ініціативу і поводиться як 'господиня'?" }
+        ];
+
+        // 2. БАЗА ПРЕЛЮДІЇ
+        const full_db_foreplay = [
+            { target: "him", text: "Обійми її ззаду і легенько подрочи клітор, цілуючи при цьому шию." },
+            { target: "him", text: "Зроби масаж її жопки, заходячи пальчиком на стільки, на скільки вона дозволить." },
+            { target: "him", text: "Трахай її пальчиком (або двома) в жопу 30 секунд. Будь ніжним, але наполегливим." },
+            { target: "him", text: "Потрись членом до її жопки (між сідницями), не входячи всередину." },
+            { target: "him", text: "Поцілуй партнера в інтимне місце, яке вона мовчки вкаже пальцем." },
+            { target: "him", text: "Лижи анус партнера (ріммінг), якщо вона не проти. Якщо проти — цілуй сідниці дуже близько до 'кільця'." },
+            { target: "him", text: "Засунь палець їй в рот і нехай вона його смокче, імітуючи мінет." },
+            { target: "him", text: "Спробуй довести її до оргазму тільки руками (або ротом) якомога швидше." },
+            { target: "him", text: "Поцілуй її 10 разів: починаючи від пупка і закінчуючи... найнижче, де зможеш." },
+            { target: "him", text: "Ляж на живіт. Нехай вона робить тобі масаж сідниць, час від часу розсовуючи їх." },
+            { target: "him", text: "Встань на коліна позаду неї (яка теж на колінах) і імітуй статевий акт, притискаючись всім тілом, але не входячи." },
+            { target: "him", text: "Кусай її за вушко і шию, одночасно стискаючи її груди або сідниці." },
+            { target: "him", text: "Сядь на підлогу. Вона стоїть. Пести її ноги, сідниці і геніталії знизу вгору." },
+            { target: "him", text: "Тільки кінчиком язика дражни клітор протягом 2 хвилин без зупинки." },
+            { target: "him", text: "Спробуй ввести палець у піхву і одночасно лизати клітор." },
+            { target: "him", text: "Ти робиш їй кунілінгус у позі 69, дівчина може робити будь, що окрім мінету." },
+            { target: "him", text: "Встав свій член між грудьми дівчини, нехай вона їх зіжме та дрочить його." },
+            { target: "him", text: "Ніжно цілуйся з її 'губками' (не на обличчі). Приділи увагу клітору." },
+            { target: "him", text: "Зав'яжи їй очі і води по її тілу кубиком льоду." },
+            { target: "him", text: "Язичком пести клітор пальчиком трахаючи кіску." },
+            { target: "him", text: "Трахни її попу пальчиком." },
+            { target: "him", text: "Встав один пальчик в попу дівчини, два в кіску і ніжно відтрахай." },
+            { target: "him", text: "Вона сідає тобі на обличчя, задовільняй її язиком." },
+            { target: "him", text: "Цілуй і покусуй внутрішню сторону його стегон, підбираючись до самого центру." },
+            { target: "him", text: "Сядь навпроти, встав у кіску пальчики і трахай, цілуючи шию та груди." },
+            { target: "her", text: "Візьми головку члена в рот і пести її язиком. Нехай це буде твоїм 'чупа-чупсом' на стільки часу, скільки захочеш." },
+            { target: "her", text: "Зроби глибокий мінет, дивлячись йому в очі. Тримай зоровий контакт." },
+            { target: "her", text: "Сядь зверху на його член притиснувшись до живота кіскою (не вставляючи в себе, трись об нього." },
+            { target: "her", text: "Облизуй яєчка партнера протягом хвилини, чергуючи це з легким всмоктуванням." },
+            { target: "her", text: "Лягай на спинку, нехай він стане раком над тобою, подрочи йому в такій позі." },
+            { target: "her", text: "Засунь один пальчик в попу хлопця, а іншою рукою маструбуй його член." },
+            { target: "her", text: "Засунь пальчик в нього і потрахай." },
+            { target: "her", text: "Він стає на коліна над твоїм обличчям, а ти облизуєш йому яєчка." },
+            { target: "her", text: "Візьми головку в ротик та дрочи рукою, пестячи яєчка." },
+            { target: "her", text: "Набери в рот трохи теплого чаю або води і зроби оральний секс з відчуттям тепла." },
+            { target: "her", text: "Ляж на спину, він сідає тобі на обличчя. Ти маєш працювати язиком, поки він не скаже стоп." },
+            { target: "her", text: "Дрочи йому з таким темпом, який вказує він (швидше/повільніше)." },
+            { target: "her", text: "Дозволь йому лапати тебе де тільки він захоче протягом наступних 2 хвилин." },
+            { target: "her", text: "Змасти руки маслом/слиною і зроби інтимний масаж простати (або входу в анус)." },
+            { target: "her", text: "Сядь навпроти нього, розсунь ноги і пести себе (мастурбуй), дивлячись йому в очі." },
+            { target: "her", text: "Візьми його член рукою і пошльопай ним по своїх губах, язику." },
+            { target: "her", text: "Сядь йому на обличчя, але не знімай трусики. Нехай він дихає через тканину і цілує тебе через неї." },
+            { target: "her", text: "Візьми лід (або ковток холодної води) і зроби мінет з температурним контрастом." },
+            { target: "her", text: "Використовуй слину як лубрикант. Плюнь йому на геніталії і розітри." },
+            { target: "her", text: "Постав його на коліна перед собою. Гладь його по голові і давай команди, як тебе пестити." },
+            { target: "her", text: "Зроби 'глибоке горло' настільки, наскільки дозволяє твій рефлекс, хоча б на 5 секунд." },
+            { target: "her", text: "Обхопи член двома руками і крути, як при викручуванні рушника (кропивка), але ніжно." },
+            { target: "her", text: "Станцюй для нього приватний танець (хоча б 30 секунд). Одяг можна не знімати." },
+            { target: "both", text: "Зробіть кунілінгус/мінет у позі '69', насолоджуючись один одним одночасно." },
+            { target: "both", text: "Станьте перед дзеркалом. Пестіть одне одного, дивлячись на ваше відображення." },
+            { target: "both", text: "Включи порно на телефоні і дозволь партнерці пестити твій член губами і руками в цей момент." },
+            { target: "both", text: "Роздягнись під музику. Це має бути не просто зняття одягу, а еротичний танець." },
+            { target: "both", text: "Візьми телефон партнера, знайди там еротичне фото (або відео) і відтвори те, що там зображено." },
+            { target: "both", text: "Якщо у вас є іграшка — використайте її зараз. Якщо немає — використовуйте пальці." }
+            { target: "him", text: "Поклади її руку собі на член і керуй її рухами, показуючи, як саме тобі подобається." },
+            { target: "him", text: "Цілуй її живіт, повільно спускаючись язиком до лобка, але не торкайся клітора." },
+            { target: "him", text: "Затисни її соски пальцями (або губами) і грайся ними, поки вона не попросить сильніше." },
+            { target: "him", text: "Зніми з неї трусики, використовуючи тільки зуби." },
+            { target: "her", text: "Проведи своїми грудьми по його спині, шиї та обличчю, дражнячи сосками." },
+            { target: "her", text: "Пести його яєчка та промежину (ділянка між мошонкою та анусом) пальцями під час поцілунку." },
+            { target: "him", text: "Зроби їй кунілінгус, використовуючи техніку 'алфавіт' (малюй язиком літери від А до Я)." },
+            { target: "her", text: "Проведи язиком 'доріжку' від його ануса через промежину до самих яєчок." },
+            { target: "her", text: "Сядь на нього верхи, поки він у штанах, і трись промежиною об його стояк." },
+            { target: "her", text: "Зроби масаж його яєчок: ніжно перебирай їх у долоні, зігріваючи диханням." },
+            { target: "her", text: "Облизуй головку його члена, приділяючи особливу увагу вуздечці (найчутливіше місце)." },
+            { target: "both", text: "Зніміть одне з одного весь одяг, використовуючи тільки зуби (руки за спиною)." }
+            { target: "her", text: "Охопи губами тільки саму верхівку головки і швидко рухай язиком вліво-вправо." },
+            { target: "him", text: "Притисни її до стіни і жадібно цілуй, міцно стискаючи сідниці обома руками." },
+            { target: "both", text: "Прийміть душ разом. Намильте тіла одне одного, приділяючи особливу увагу інтимним зонам." },
+            { target: "him", text: "Торкайся її клітора через трусики. Натискай і трись, поки тканина не стане вологою." },
+            { target: "her", text: "Використовуй техніку 'Start-Stop': інтенсивно пести його член рукою/ротом, зупиняйся на піку, і знову починай." },
+            { target: "him", text: "Поклади її голову собі на коліна. Пести її обличчя і волосся, поки вона розслабляється, а іншою рукою залезь у трусики." },
+            { target: "her", text: "Лижи стовбур його члена довгими рухами знизу вгору, наче це морозиво, не торкаючись головки." },
+            { target: "him", text: "Змасти палець її соками і поводь ним по її губах, даючи їй спробувати себе на смак." },
+            { target: "her", text: "Роздягнись і пройдись по кімнаті на підборах (або просто навшпиньки), дозволяючи йому милуватися тобою ззаду." },
+{ target: "him", text: "Зв'яжи їй руки за спиною (краваткою або ременем) і дражни її тіло, не даючи торкатися тебе у відповідь." },
+{ target: "him", text: "Міцно схопи її за волосся, відтягни голову назад і пристрасно поцілуй у шию." },
+
+        ];
+
+        // 3. БАЗА СЕКСУ
+        const full_db_penetration = [
+            { target: "her", text: "Нагнись раком, прижмись до його члена сідницями і дозволь увійти." },
+            { target: "her", text: "Сядь зверху (поза наїзниці) і рухайся дуже повільно, щоб він відчував кожен сантиметр." },
+            { target: "her", text: "Зав'яжи очі під час сексу. Коли зір вимкнено, відчуття проникнення стають набагато гострішими." },
+            { target: "both", text: "Ляжте в позу 'ложки'. Партнер ззаду входить і робить 10 повільних поштовхів." },
+            { target: "both", text: "Поставте телефон і зніміть ваше домашнє відео. Домовленість: ви переглядаєте його разом і одразу видаляєте." },
+            { target: "both", text: "Партнерка сідає на члена, але не рухається. Ви просто цілуєтесь у такій позі 1 хвилину." },
+            { target: "her", text: "Затисни член між своїми грудьми (paizuri/іспанська) і рухайся, пестячи його до фінішу." },
+            { target: "both", text: "Спробуйте позу 'Доггі-стайл', але партнерка має прогнути спину максимально низько." },
+            { target: "him", text: "Дозволь йому кінчити тобі на груди, живіт або спину (за його вибором)." },
+            { target: "him", text: "Кінчи їй на обличчя або в рот (якщо вона погодиться)." },
+            { target: "both", text: "Секс у вільній формі до оргазму. Ніяких обмежень." },
+            { target: "him", text: "Ввійди в неї ззаду. Тримай її міцно за волосся (якщо вона не проти) і задавай темп." },
+            { target: "him", text: "Візьми її прямо на столі або пральній машині." },
+            { target: "him", text: "Переверни її на спину, розсунь ноги максимально широко і трахай глибоко." },
+            { target: "him", text: "Під час сексу шльопай її по сідницях. Силу удару обираєш ти." },
+            { target: "her", text: "Повернись до нього спиною і сядь зверху (зворотна наїзниця). Покажи йому свою дупку." },
+            { target: "her", text: "Стискай м'язи піхви під час сексу, намагаючись 'захопити' його член." },
+            { target: "her", text: "Під час сексу дивись йому прямо в очі і мастурбуй свій клітор." },
+            { target: "him", text: "Вийми член перед самим фінішем і кінчи їй на сідниці або поперек, поки вона стоїть раком." },
+        ];
+
+        // --- ЛОГІКА ГРИ (ОНОВЛЕНА) ---
+
+        let gameDeck = [];
+        let currentCardIndex = 0;
+        let gameStarted = false;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame() {
+            // Створення нової колоди
+            const selected_questions = shuffle([...full_db_questions]).slice(0, 6).map(c => ({...c, stage: "Питання"}));
+            const selected_foreplay = shuffle([...full_db_foreplay]).slice(0, 4).map(c => ({...c, stage: "Прелюдія"}));
+            const selected_sex = shuffle([...full_db_penetration]).slice(0, 4).map(c => ({...c, stage: "Секс"}));
+
+            gameDeck = [...selected_questions, ...selected_foreplay, ...selected_sex];
+            currentCardIndex = 0;
+            gameStarted = false;
+
+            // Скидання інтерфейсу
+            const cardDisplay = document.getElementById('cardDisplay');
+            const btn = document.getElementById('actionBtn');
+            const progressBar = document.getElementById('progressBar');
+            const phaseText = document.getElementById('phaseText');
+
+            cardDisplay.innerHTML = `
+                <div class="card-content" style="color: #666; font-weight: 400; font-size: 18px;">
+                    <p><b>Сьогоднішня підбірка:</b></p>
+                    <p style="font-size: 14px; margin-top: 20px;">Завдання обираються випадково з 60+ варіантів.</p>
+                </div>
+            `;
+            
+            btn.innerText = "Почати гру";
+            progressBar.style.width = "0%";
+            phaseText.innerText = "Натисни кнопку, щоб згенерувати гру";
+        }
+
+        function handleButtonClick() {
+            if (!gameStarted) {
+                gameStarted = true;
+                document.getElementById('actionBtn').innerText = "Наступна карта";
+                renderCard();
+            } else {
+                nextCard();
+            }
+        }
+
+        function renderCard() {
+            const cardDisplay = document.getElementById('cardDisplay');
+            const progressBar = document.getElementById('progressBar');
+            const phaseText = document.getElementById('phaseText');
+            
+            const totalCards = gameDeck.length;
+            const currentCard = gameDeck[currentCardIndex];
+            
+            // Налаштування стилів
+            let targetText = "";
+            let targetColor = "";
+            let targetBg = "";
+            let headerBg = "";
+
+            if (currentCard.target === 'him') {
+                targetText = "👨 ДЛЯ НЬОГО";
+                targetColor = "#e3f2fd"; 
+                targetBg = "#1565c0"; 
+                headerBg = "#0d47a1"; 
+            } else if (currentCard.target === 'her') {
+                targetText = "👩 ДЛЯ НЕЇ";
+                targetColor = "#fce4ec"; 
+                targetBg = "#c2185b"; 
+                headerBg = "#880e4f"; 
+            } else {
+                targetText = "👩‍❤️‍👨 ДЛЯ ДВОХ";
+                targetColor = "#f3e5f5"; 
+                targetBg = "#7b1fa2"; 
+                headerBg = "#4a148c"; 
+            }
+
+            let barColor = "";
+            if (currentCard.stage === "Питання") barColor = "linear-gradient(90deg, #f6d365, #fda085)";
+            else if (currentCard.stage === "Прелюдія") barColor = "linear-gradient(90deg, #84fab0, #8fd3f4)";
+            else barColor = "linear-gradient(90deg, #fa709a, #fee140)";
+
+            cardDisplay.innerHTML = `
+                <div class="card-header" style="background: ${headerBg}; color: white;">
+                    Етап: ${currentCard.stage} (${currentCardIndex + 1}/${totalCards})
+                </div>
+                <div class="card-target" style="background: ${targetBg}; color: ${targetColor};">
+                    ${targetText}
+                </div>
+                <div class="card-content">
+                    ${currentCard.text}
+                </div>
+            `;
+
+            const progressPercent = ((currentCardIndex + 1) / totalCards) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            progressBar.style.background = barColor;
+            
+            phaseText.innerText = `Карта ${currentCardIndex + 1} з ${totalCards} • ${currentCard.stage}`;
+        }
+
+        function nextCard() {
+            const cardDisplay = document.getElementById('cardDisplay');
+            
+            // Анімація
+            cardDisplay.style.opacity = "0";
+            cardDisplay.style.transform = "translateY(10px) scale(0.95)";
+
+            setTimeout(() => {
+                currentCardIndex++;
+                
+                if (currentCardIndex >= gameDeck.length) {
+                    if(confirm("Гру завершено! Хочете згенерувати новий сценарій?")) {
+                        initGame(); // ПОВНИЙ ПЕРЕЗАПУСК ВСЕРЕДИНІ ПРОГРАМИ
+                        cardDisplay.style.opacity = "1";
+                        cardDisplay.style.transform = "translateY(0) scale(1)";
+                    } else {
+                        // Якщо відміна, залишаємо останню карту або показуємо кінець
+                         cardDisplay.innerHTML = `<div class="card-content">Дякую за гру! ❤️</div>`;
+                         cardDisplay.style.opacity = "1";
+                         cardDisplay.style.transform = "translateY(0) scale(1)";
+                         document.getElementById('actionBtn').style.display = 'none';
+                    }
+                    return;
+                }
+
+                renderCard();
+                
+                // Анімація появи
+                cardDisplay.style.opacity = "1";
+                cardDisplay.style.transform = "translateY(0) scale(1)";
+            }, 250);
+        }
+
+        // Запуск при старті
+        initGame();
+
+    </script>
+</body>
+</html>
